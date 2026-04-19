@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Data Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📊 Data Analytics Dashboard</h1>
+  <p>Real-time insights based on actual user predictions</p>
+</div>
+
+{% if no_data %}
+<!-- Empty State -->
+<div class="empty-state">
+  <div class="empty-icon">📭</div>
+  <h2>No Prediction Data Yet</h2>
+  <p>This dashboard will populate automatically once users start making predictions.</p>
+  <a href="/" class="btn" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">
+    🔍 Make Your First Prediction
+  </a>
+</div>
+
+{% else %}
+
+<!-- Stat Cards -->
+<div class="stat-cards">
+  <div class="stat-card blue">
+    <span class="stat-icon">👥</span>
+    <div><h3>{{ stats.total_records }}</h3><p>Total Predictions</p></div>
+  </div>
+  <div class="stat-card purple">
+    <span class="stat-icon">🎂</span>
+    <div><h3>{{ stats.avg_age }}</h3><p>Average Age</p></div>
+  </div>
+  <div class="stat-card green">
+    <span class="stat-icon">⚖️</span>
+    <div><h3>{{ stats.avg_bmi }}</h3><p>Average BMI</p></div>
+  </div>
+  <div class="stat-card orange">
+    <span class="stat-icon">💵</span>
+    <div><h3>${{ "{:,.0f}".format(stats.avg_charges) }}</h3><p>Avg Predicted Cost</p></div>
+  </div>
+</div>
+
+<!-- Recent Predictions Table -->
+<div class="card">
+  <h2 class="section-title">🕐 Recent User Predictions (Live)</h2>
+  <div class="table-wrapper">
+    <table class="metrics-table">
+      <thead>
+        <tr><th>Time</th><th>Age</th><th>Sex</th><th>BMI</th><th>Smoker</th><th>Region</th><th>Predicted Cost</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+        <tr>
+          <td>{{ r.timestamp }}</td>
+          <td>{{ r.age }}</td>
+          <td>{{ r.sex }}</td>
+          <td>{{ r.bmi }}</td>
+          <td>
+            {% if r.smoker == "yes" %}
+              <span class="badge" style="background:#ffe0e0;color:#c0392b;">Smoker</span>
+            {% else %}
+              <span class="badge" style="background:#e0ffe0;color:#1a7a3f;">Non-Smoker</span>
+            {% endif %}
+          </td>
+          <td>{{ r.region }}</td>
+          <td><strong style="color:#27ae60;">${{ "{:,.2f}".format(r.predicted_charge) }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3>🚬 Smoker vs Non-Smoker</h3>
+    <canvas id="smokerPie"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>🗺️ Region Distribution</h3>
+    <canvas id="regionPie"></canvas>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3>📅 Avg Predicted Cost by Age Group</h3>
+    <canvas id="ageChart"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>🚬 Avg Cost: Smoker vs Non-Smoker</h3>
+    <canvas id="smokerChargesChart"></canvas>
+  </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3>🗺️ Avg Cost by Region</h3>
+    <canvas id="regionChargesChart"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>👤 Gender Distribution</h3>
+    <canvas id="genderPie"></canvas>
+  </div>
+</div>
+
+<!-- Charts Row 4 -->
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3>🏃 Exercise Level Distribution</h3>
+    <canvas id="exercisePie"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>🩺 Pre-existing Conditions</h3>
+    <canvas id="prePie"></canvas>
+  </div>
+</div>
+
+<script>
+  const pieOpts = { responsive: true, plugins: { legend: { position: "bottom" } } };
+  const colors4 = ["#667eea","#f093fb","#4facfe","#43e97b"];
+  const colors2 = ["#f093fb","#4facfe"];
+
+  new Chart(document.getElementById("smokerPie"), {
+    type: "doughnut",
+    data: { labels: ["Smoker","Non-Smoker"],
+      datasets: [{ data: [{{ stats.smoker_yes }}, {{ stats.smoker_no }}],
+        backgroundColor: colors2, borderWidth: 2 }] },
+    options: pieOpts
+  });
+
+  new Chart(document.getElementById("regionPie"), {
+    type: "pie",
+    data: { labels: {{ stats.region_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ stats.region_counts.values() | list | tojson }},
+        backgroundColor: colors4, borderWidth: 2 }] },
+    options: pieOpts
+  });
+
+  new Chart(document.getElementById("ageChart"), {
+    type: "bar",
+    data: { labels: {{ age_charges.keys() | list | tojson }},
+      datasets: [{ label: "Avg Cost ($)", data: {{ age_charges.values() | list | tojson }},
+        backgroundColor: "#667eea", borderRadius: 8 }] },
+    options: { responsive: true, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById("smokerChargesChart"), {
+    type: "bar",
+    data: { labels: {{ smoker_charges.keys() | list | tojson }},
+      datasets: [{ label: "Avg Cost ($)", data: {{ smoker_charges.values() | list | tojson }},
+        backgroundColor: colors2, borderRadius: 8 }] },
+    options: { responsive: true, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById("regionChargesChart"), {
+    type: "bar",
+    data: { labels: {{ region_charges.keys() | list | tojson }},
+      datasets: [{ label: "Avg Cost ($)", data: {{ region_charges.values() | list | tojson }},
+        backgroundColor: colors4, borderRadius: 8 }] },
+    options: { responsive: true, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById("genderPie"), {
+    type: "doughnut",
+    data: { labels: {{ stats.sex_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ stats.sex_counts.values() | list | tojson }},
+        backgroundColor: colors2, borderWidth: 2 }] },
+    options: pieOpts
+  });
+
+  new Chart(document.getElementById("exercisePie"), {
+    type: "doughnut",
+    data: { labels: {{ stats.exercise_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ stats.exercise_counts.values() | list | tojson }},
+        backgroundColor: ["#667eea","#f093fb","#4facfe","#43e97b"], borderWidth: 2 }] },
+    options: pieOpts
+  });
+
+  new Chart(document.getElementById("prePie"), {
+    type: "doughnut",
+    data: { labels: {{ stats.pre_existing_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ stats.pre_existing_counts.values() | list | tojson }},
+        backgroundColor: ["#43e97b","#f093fb","#f5576c","#4facfe"], borderWidth: 2 }] },
+    options: pieOpts
+  });
+</script>
+{% endif %}
+{% endblock %}

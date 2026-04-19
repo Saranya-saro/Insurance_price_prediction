@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Medical Insurance{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🏥 InsurePredict</div>
+    <ul class="nav-links">
+      <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">🏠 Home</a></li>
+      <li><a href="/model-performance" class="{% if request.path == '/model-performance' %}active{% endif %}">📈 Model Performance</a></li>
+      <li><a href="/data-analytics" class="{% if request.path == '/data-analytics' %}active{% endif %}">📊 Data Analytics</a></li>
+    </ul>
+  </nav>
+
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 InsurePredict — Medical Insurance Price Prediction ML Project</p>
+  </footer>
+
+</body>
+</html>

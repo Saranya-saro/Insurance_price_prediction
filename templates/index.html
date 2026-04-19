@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Home — Predict Insurance Cost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🏥 Medical Insurance Price Prediction</h1>
+  <p>Fill in your details below to get an estimated insurance cost instantly.</p>
+</div>
+
+<div class="card predict-card">
+  <form action="/predict" method="POST">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" name="age" min="1" max="100" placeholder="e.g. 30" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Sex</label>
+        <select name="sex" required>
+          <option value="">-- Select --</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>BMI</label>
+        <input type="number" name="bmi" step="0.01" min="10" max="60" placeholder="e.g. 27.5" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Children</label>
+        <input type="number" name="children" min="0" max="10" placeholder="e.g. 2" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Smoker</label>
+        <select name="smoker" required>
+          <option value="">-- Select --</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Region</label>
+        <select name="region" required>
+          <option value="">-- Select --</option>
+          <option value="northeast">Northeast</option>
+          <option value="northwest">Northwest</option>
+          <option value="southeast">Southeast</option>
+          <option value="southwest">Southwest</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Exercise Level</label>
+        <select name="exercise" required>
+          <option value="">-- Select --</option>
+          <option value="high">High</option>
+          <option value="moderate">Moderate</option>
+          <option value="low">Low</option>
+          <option value="none">None</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Alcohol Consumption</label>
+        <select name="alcohol" required>
+          <option value="">-- Select --</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Diet Type</label>
+        <select name="diet" required>
+          <option value="">-- Select --</option>
+          <option value="balanced">Balanced</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="unhealthy">Unhealthy</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Blood Pressure (sys/dia)</label>
+        <input type="text" name="blood_pressure" placeholder="e.g. 120/80" pattern="\d{2,3}\/\d{2,3}" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Cholesterol (mg/dL)</label>
+        <input type="number" name="cholesterol" min="100" max="400" placeholder="e.g. 200" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Pre-existing Condition</label>
+        <select name="pre_existing" required>
+          <option value="">-- Select --</option>
+          <option value="none">None</option>
+          <option value="diabetes">Diabetes</option>
+          <option value="heart">Heart Disease</option>
+          <option value="asthma">Asthma</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Glucose Level (mg/dL)</label>
+        <input type="number" name="glucose_level" min="50" max="400" placeholder="e.g. 100" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Annual Income ($)</label>
+        <input type="number" name="income" min="0" placeholder="e.g. 50000" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Education Level</label>
+        <select name="education" required>
+          <option value="">-- Select --</option>
+          <option value="highschool">High School</option>
+          <option value="bachelor">Bachelor</option>
+          <option value="master">Master</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Policy Type</label>
+        <select name="policy_type" required>
+          <option value="">-- Select --</option>
+          <option value="basic">Basic</option>
+          <option value="family">Family</option>
+          <option value="premium">Premium</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Deductible ($)</label>
+        <input type="number" name="deductible" min="0" placeholder="e.g. 1000" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Urban / Rural</label>
+        <select name="urban_rural" required>
+          <option value="">-- Select --</option>
+          <option value="urban">Urban</option>
+          <option value="rural">Rural</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Healthcare Access (1–10)</label>
+        <input type="number" name="healthcare_access" min="1" max="10" placeholder="e.g. 7" required/>
+      </div>
+
+    </div>
+
+    <button type="submit" class="btn">🔍 Predict Insurance Cost</button>
+  </form>
+
+  {% if prediction %}
+  <div class="result-box">
+    <div class="result-icon">💰</div>
+    <h2>Estimated Insurance Cost</h2>
+    <p class="price">{{ prediction }}</p>
+    <p class="result-note">This is an ML-based estimate. Actual costs may vary.</p>
+  </div>
+  {% endif %}
+</div>
+
+<div class="info-cards">
+  <div class="info-card">
+    <span class="info-icon">🤖</span>
+    <h3>ML Powered</h3>
+    <p>Trained using Decision Tree, SVR & LWR algorithms</p>
+  </div>
+  <div class="info-card">
+    <span class="info-icon">⚡</span>
+    <h3>Instant Results</h3>
+    <p>Get your insurance cost estimate in milliseconds</p>
+  </div>
+  <div class="info-card">
+    <span class="info-icon">📊</span>
+    <h3>21 Features</h3>
+    <p>Based on health, lifestyle & demographic factors</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Model Performance Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📈 Model Performance Dashboard</h1>
+  <p>Comparison of all trained ML models — Decision Tree, SVR, and LWR</p>
+</div>
+
+<!-- Best Model Badge -->
+<div class="best-model-banner">
+  <span class="trophy">🏆</span>
+  <div>
+    <h2>Best Model: <strong>{{ best }}</strong></h2>
+    <p>Selected based on highest R² Score among all trained models</p>
+  </div>
+</div>
+
+<!-- Metrics Table -->
+<div class="card">
+  <h2 class="section-title">📋 Metrics Comparison Table</h2>
+  <div class="table-wrapper">
+    <table class="metrics-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>MAE</th>
+          <th>MSE</th>
+          <th>RMSE</th>
+          <th>R² Score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, m in metrics.items() %}
+        <tr class="{% if name == best %}best-row{% endif %}">
+          <td><strong>{{ name }}</strong></td>
+          <td>{{ m.MAE }}</td>
+          <td>{{ "{:,.2f}".format(m.MSE) }}</td>
+          <td>{{ m.RMSE }}</td>
+          <td>
+            <span class="r2-bar-wrap">
+              <span class="r2-bar" style="width: {{ (m.R2 * 100)|int }}%"></span>
+              <span class="r2-val">{{ m.R2 }}</span>
+            </span>
+          </td>
+          <td>
+            {% if name == best %}
+              <span class="badge best">✅ Best</span>
+            {% else %}
+              <span class="badge other">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3>R² Score Comparison</h3>
+    <canvas id="r2Chart"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>MAE Comparison</h3>
+    <canvas id="maeChart"></canvas>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3>RMSE Comparison</h3>
+    <canvas id="rmseChart"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>Overall Score Radar</h3>
+    <canvas id="radarChart"></canvas>
+  </div>
+</div>
+
+<!-- Metric Explanations -->
+<div class="card">
+  <h2 class="section-title">📖 Metric Definitions</h2>
+  <div class="metric-defs">
+    <div class="metric-def">
+      <h4>MAE — Mean Absolute Error</h4>
+      <p>Average absolute difference between predicted and actual values. Lower is better.</p>
+    </div>
+    <div class="metric-def">
+      <h4>MSE — Mean Squared Error</h4>
+      <p>Average squared difference. Penalizes large errors more heavily. Lower is better.</p>
+    </div>
+    <div class="metric-def">
+      <h4>RMSE — Root Mean Squared Error</h4>
+      <p>Square root of MSE. Same unit as target variable. Lower is better.</p>
+    </div>
+    <div class="metric-def">
+      <h4>R² Score</h4>
+      <p>Proportion of variance explained by the model. Closer to 1.0 is better.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const models = {{ metrics.keys() | list | tojson }};
+  const r2     = {{ metrics.values() | map(attribute='R2')   | list | tojson }};
+  const mae    = {{ metrics.values() | map(attribute='MAE')  | list | tojson }};
+  const rmse   = {{ metrics.values() | map(attribute='RMSE') | list | tojson }};
+  const colors = ["#667eea", "#f093fb", "#4facfe"];
+  const borderColors = ["#4a3f8f", "#c060d0", "#2a8fd0"];
+
+  function barChart(id, label, data, yLabel) {
+    new Chart(document.getElementById(id), {
+      type: "bar",
+      data: {
+        labels: models,
+        datasets: [{ label, data, backgroundColor: colors, borderColor: borderColors, borderWidth: 2, borderRadius: 8 }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: yLabel } } }
+      }
+    });
+  }
+
+  barChart("r2Chart",   "R² Score", r2,   "R² Score");
+  barChart("maeChart",  "MAE",      mae,  "MAE ($)");
+  barChart("rmseChart", "RMSE",     rmse, "RMSE ($)");
+
+  new Chart(document.getElementById("radarChart"), {
+    type: "radar",
+    data: {
+      labels: ["R² Score", "Low MAE", "Low RMSE"],
+      datasets: models.map((m, i) => ({
+        label: m,
+        data: [r2[i], 1 - mae[i]/5000, 1 - rmse[i]/8000],
+        backgroundColor: colors[i] + "44",
+        borderColor: colors[i],
+        borderWidth: 2,
+        pointBackgroundColor: colors[i]
+      }))
+    },
+    options: { responsive: true, scales: { r: { beginAtZero: true, max: 1 } } }
+  });
+</script>
+{% endblock %}
